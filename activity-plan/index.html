@@ -657,7 +657,7 @@ ${banner}
 
 <div class="card">
   <h2><span class="step">5</span>What parents will see</h2>
-  <p class="note" style="margin-top:0">Shown on the parent sign-up page and on each signed permission form. Leave blank to use your description above.</p>
+  <p class="note" style="margin-top:0">Shown on the parent sign-up page and on each signed permission form. These fill in automatically from the event name and description above. Change them if parents need something different.</p>
   <div class="grid">
     ${inp('summary', 'One-line summary (fits on the permission form)', 'Overnight backpacking trip to Kolob Arch, Zion NP')}
     ${area('parentDetails', 'Full details for parents', 'Schedule, meeting place and time, what to bring, cost, contact info…')}
@@ -705,6 +705,14 @@ function sync() {
 }
 document.querySelectorAll('input, textarea, select').forEach(el => el.addEventListener('input', sync));
 document.querySelectorAll('[name=level], [name=approvalMethod]').forEach(el => el.addEventListener('change', sync));
+// One-way autofill: Event name -> one-line summary, description -> full details for parents.
+// A field stops following once the leader edits it; clearing it turns the autofill back on.
+[['eventName', 'summary'], ['description', 'parentDetails']].forEach(([from, to]) => {
+  const src = $(`[name=${from}]`), dst = $(`[name=${to}]`);
+  let linked = !dst.value.trim() || dst.value.trim() === src.value.trim();
+  src.addEventListener('input', () => { if (linked) { dst.value = src.value; sync(); } });
+  dst.addEventListener('input', () => { linked = !dst.value.trim(); });
+});
 sync();
 
 function val(k) {
