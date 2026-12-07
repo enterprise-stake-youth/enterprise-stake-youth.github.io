@@ -670,11 +670,6 @@ ${banner}
     <div class="field"><label class="f" id="approverNameLabel">Bishop's name</label><input type="text" name="approverName" value="${esc(P.approverName || P.bishopName)}"></div>
     <div class="field" id="approverEmailWrap"><label class="f" id="approverEmailLabel">Bishop's email</label><input type="email" name="approverEmail" value="${esc(P.level === 'stake' ? '' : (P.approverEmail || P.bishopEmail))}"></div>
   </div>
-  <div class="q"><div>How should the plan be approved?</div>
-    <div class="yn stack">
-      <label><input type="radio" name="approvalMethod" value="email" ${P.approvalMethod !== 'person' ? 'checked' : ''}><span>Please send it for email approval</span></label>
-      <label><input type="radio" name="approvalMethod" value="person" ${P.approvalMethod === 'person' ? 'checked' : ''}><span id="personLabel">I will share it with my bishop for approval and signature in person</span></label>
-    </div></div>
   <p class="note" id="approverNote"></p>
   <label class="f">Event leader's signature (type your full name)</label>
   <input type="text" name="leaderSig" autocomplete="off" value="${esc(P.leaderSig)}" placeholder="${esc(I.name || '')}">
@@ -690,8 +685,7 @@ function sync() {
   $('#approverNameLabel').textContent = who + "'s name";
   $('#approverEmailLabel').textContent = who + "'s email";
   if (stake && !$('[name=approverName]').value.trim()) $('[name=approverName]').value = M.stakeApprover.name || '';
-  const inPerson = (document.querySelector('[name=approvalMethod]:checked') || {}).value === 'person';
-  $('#personLabel').textContent = 'I will share it with my ' + who.toLowerCase() + ' for approval and signature in person';
+  const inPerson = P.approvalMethod === 'person';   // chosen on the leader intake
   $('#approverEmailWrap').classList.toggle('hidden', inPerson || (stake && M.stakeApprover.hasEmail));   // on file; not shown on public pages
   $('#approverNote').textContent = (inPerson
       ? 'You\'ll get the filled-in plan by email to print or show the ' + who.toLowerCase() + ' for approval and signature.'
@@ -704,7 +698,7 @@ function sync() {
   });
 }
 document.querySelectorAll('input, textarea, select').forEach(el => el.addEventListener('input', sync));
-document.querySelectorAll('[name=level], [name=approvalMethod]').forEach(el => el.addEventListener('change', sync));
+document.querySelectorAll('[name=level]').forEach(el => el.addEventListener('change', sync));
 // One-way autofill: Event name -> one-line summary, description -> full details for parents.
 // A field stops following once the leader edits it; clearing it turns the autofill back on.
 [['eventName', 'summary'], ['description', 'parentDetails']].forEach(([from, to]) => {
@@ -727,9 +721,10 @@ $('#go').addEventListener('click', () => {
   ['eventName', 'location', 'startDate', 'endDate', 'description', 'purpose', 'specialNeeds', 'cost', 'fundsOther',
    'level', 'organization', 'ward', 'leaders', 'phone', 'chaperones', 'drivers', 'vehicleSound', 'driverLicensedAdult',
    'driverInsurance', 'busCompany', 'busLicensed', 'travelTo', 'travelFrom', 'miles',
-   'meals', 'lodging', 'lodgingPhone', 'summary', 'parentDetails', 'approverName', 'approverEmail', 'approvalMethod', 'leaderSig', 'leaderAccounts', 'updates'].forEach(k => f[k] = val(k));
+   'meals', 'lodging', 'lodgingPhone', 'summary', 'parentDetails', 'approverName', 'approverEmail', 'leaderSig', 'leaderAccounts', 'updates'].forEach(k => f[k] = val(k));
   f.funds = [...document.querySelectorAll('[name=funds]:checked')].map(i => i.value);
   f.consent = $('#consent').checked;
+  f.approvalMethod = P.approvalMethod === 'person' ? 'person' : 'email';   // from the leader intake
   const err = $('#err'); err.textContent = '';
   const btn = $('#go'), label = btn.textContent; btn.disabled = true; btn.textContent = 'Submitting…';
   google.script.run
