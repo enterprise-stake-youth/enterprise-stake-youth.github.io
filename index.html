@@ -710,6 +710,7 @@ document.querySelectorAll('[name=level], [name=approvalMethod]').forEach(el => e
 [['eventName', 'summary'], ['description', 'parentDetails']].forEach(([from, to]) => {
   const src = $(`[name=${from}]`), dst = $(`[name=${to}]`);
   let linked = !dst.value.trim() || dst.value.trim() === src.value.trim();
+  if (linked) dst.value = src.value;   // e.g. the event name carried over from the leader intake
   src.addEventListener('input', () => { if (linked) { dst.value = src.value; sync(); } });
   dst.addEventListener('input', () => { linked = !dst.value.trim(); });
 });
