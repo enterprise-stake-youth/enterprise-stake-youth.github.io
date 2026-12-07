@@ -729,12 +729,20 @@ $('#go').addEventListener('click', () => {
   const btn = $('#go'), label = btn.textContent; btn.disabled = true; btn.textContent = 'Submitting…';
   google.script.run
     .withSuccessHandler(r => {
+      // Same rule as approverWho_ on the server: don't double a title the name already has.
+      const who = r => r.approverWho || (/^(bishop|president|pres\.?|stake president)\b/i.test(r.approverName || '') ? r.approverName : r.approverTitle + ' ' + r.approverName);
       $('#app').innerHTML = `<header><h1>Submitted — sign-ups are open</h1></header>
         <div class="card"><div class="sent">
-          <div>✅ <b>${esc(f.eventName)}</b> is set up. In a minute or two you'll get an email with the <b>parent sign-up link</b>, your shared event folder, and the event roster.</div>
+          <div>✅ <b>${esc(f.eventName)}</b> is set up. Watch for <b>two emails</b> in the next few minutes:</div>
+          <ol style="margin:10px 0 0;padding-left:20px;line-height:1.5">
+            <li><b>From Google Drive</b>: "shared a folder with you". This is your event folder. It starts out <b>empty</b>; the event plan and
+              event roster show up there in a few minutes, and each signed permission form is added as parents sign.</li>
+            <li><b>From us</b>: "Sign-ups are open". It has the <b>parent sign-up link</b> to send to families, the filled-in event plan,
+              and links to your folder, event roster, and dashboard.</li>
+          </ol>
           <p class="note">${r.approvalMethod === 'person'
-            ? `The email includes the filled-in plan to print or show ${esc(r.approverWho || r.approverTitle + ' ' + r.approverName)} for approval and signature in person.`
-            : `The plan also went to ${esc(r.approverWho || r.approverTitle + ' ' + r.approverName)} for approval${r.testMode ? ' (test mode: that email is coming to you)' : ''}. You don't need to wait for it.`}</p></div>
+            ? `Print the plan from that email (or show it on your phone) to ${esc(who(r))} for approval and signature in person.`
+            : `The plan also went to ${esc(who(r))} for approval${r.testMode ? ' (test mode: that email is coming to you)' : ''}. You don't need to wait for it.`}</p></div>
           <p class="note">Need to change something? Use the same planning link from your email.</p></div>`;
       window.scrollTo(0, 0);
     })
