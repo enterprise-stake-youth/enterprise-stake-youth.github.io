@@ -733,8 +733,8 @@ $('#go').addEventListener('click', () => {
         <div class="card"><div class="sent">
           <div>✅ <b>${esc(f.eventName)}</b> is set up. In a minute or two you'll get an email with the <b>parent sign-up link</b>, your shared event folder, and the event roster.</div>
           <p class="note">${r.approvalMethod === 'person'
-            ? `The email includes the filled-in plan to print or show ${esc(r.approverTitle)} ${esc(r.approverName)} for approval and signature in person.`
-            : `The plan also went to ${esc(r.approverTitle)} ${esc(r.approverName)} for approval${r.testMode ? ' (test mode: that email is coming to you)' : ''}. You don't need to wait for it.`}</p></div>
+            ? `The email includes the filled-in plan to print or show ${esc(r.approverWho || r.approverTitle + ' ' + r.approverName)} for approval and signature in person.`
+            : `The plan also went to ${esc(r.approverWho || r.approverTitle + ' ' + r.approverName)} for approval${r.testMode ? ' (test mode: that email is coming to you)' : ''}. You don't need to wait for it.`}</p></div>
           <p class="note">Need to change something? Use the same planning link from your email.</p></div>`;
       window.scrollTo(0, 0);
     })
