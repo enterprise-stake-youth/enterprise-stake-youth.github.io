@@ -32,6 +32,8 @@
   .yn { display:flex; gap:8px; margin:6px 0; }
   .yn label { flex:0 0 auto; border:1px solid var(--line); border-radius:999px; padding:6px 16px; cursor:pointer; user-select:none; }
   .yn input { display:none; }
+  .yn.stack { flex-direction:column; }
+  .yn.stack label { border-radius:10px; padding:8px 14px; line-height:1.35; }
   .yn input:checked + span { font-weight:700; }
   .yn label:has(input:checked) { background:var(--accent-soft); border-color:var(--accent); }
   .detail { margin-top:6px; }
@@ -476,7 +478,7 @@ function render() {
     <div class="field" id="approverEmailWrap"><label class="f" id="approverEmailLabel">Bishop's email</label><input type="email" name="approverEmail"></div>
   </div>
   <div class="q"><div>How should the plan be approved?</div>
-    <div class="yn" style="flex-wrap:wrap">
+    <div class="yn stack">
       <label><input type="radio" name="approvalMethod" value="email" checked><span>Please send it for email approval</span></label>
       <label><input type="radio" name="approvalMethod" value="person" ><span id="personLabel">I will share it with my bishop for approval and signature in person</span></label>
     </div></div>
@@ -669,7 +671,7 @@ ${banner}
     <div class="field" id="approverEmailWrap"><label class="f" id="approverEmailLabel">Bishop's email</label><input type="email" name="approverEmail" value="${esc(P.level === 'stake' ? '' : (P.approverEmail || P.bishopEmail))}"></div>
   </div>
   <div class="q"><div>How should the plan be approved?</div>
-    <div class="yn" style="flex-wrap:wrap">
+    <div class="yn stack">
       <label><input type="radio" name="approvalMethod" value="email" ${P.approvalMethod !== 'person' ? 'checked' : ''}><span>Please send it for email approval</span></label>
       <label><input type="radio" name="approvalMethod" value="person" ${P.approvalMethod === 'person' ? 'checked' : ''}><span id="personLabel">I will share it with my bishop for approval and signature in person</span></label>
     </div></div>
