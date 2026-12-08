@@ -185,8 +185,6 @@ function renderForm() {
       <input type="date" name="dob"><div class="hint" id="dobHint"></div></div>
     <div class="field" id="wardWrap"><label class="f">Ward or branch</label>
       <input type="text" name="ward"></div>
-    <div class="field hidden" id="homeWrap"><label class="f">Home ward and stake (or "none")</label>
-      <input type="text" name="homeUnit" placeholder="e.g. Cedar City 4th Ward, Cedar City Utah Stake"></div>
     <div class="full field" id="parentWrap"><label class="f">Parent or guardian's name</label>
       <input type="text" name="parent" autocomplete="name"></div>
     <div class="full field"><label class="f" id="emailLabel">Parent or guardian's email</label>
@@ -214,7 +212,6 @@ function sync() {
   $('#dobWrap').classList.toggle('hidden', adult);          // adults: birth date is asked when they sign
   $('#parentWrap').classList.toggle('hidden', adult);
   $('#wardWrap').classList.toggle('hidden', out);
-  $('#homeWrap').classList.toggle('hidden', !out);
   $('#emailLabel').textContent = adult ? 'Your email' : "Parent or guardian's email";
   $('#privacyNote').classList.toggle('hidden', out);        // not in our directory: we use the email typed here
 }
@@ -230,7 +227,7 @@ function checkDob() {
 
 function submit() {
   const f = {};
-  ['youth', 'dob', 'ward', 'homeUnit', 'parent', 'email', 'website'].forEach(k => f[k] = ($(`[name=${k}]`).value || '').trim());
+  ['youth', 'dob', 'ward', 'parent', 'email', 'website'].forEach(k => f[k] = ($(`[name=${k}]`).value || '').trim());
   const k = kind();
   f.adult = k.startsWith('adult'); f.notInStake = k.endsWith('Out');
   if (f.adult) { f.dob = ''; f.parent = f.youth; }
@@ -239,7 +236,6 @@ function submit() {
     : !f.youth.includes(' ') ? "Please enter the participant's first and last name."
     : !f.adult && !f.dob ? "Please enter the participant's date of birth."
     : !f.adult && !checkDob() ? 'Please check the date of birth.'
-    : f.notInStake && !f.homeUnit ? 'Please enter the home ward and stake (or "none").'
     : !f.notInStake && !f.ward ? 'Please enter your ward or branch.'
     : f.parent.length < 3 ? "Please enter the parent or guardian's name."
     : !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(f.email) ? 'Please enter a valid email address.' : '';
