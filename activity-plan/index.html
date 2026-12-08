@@ -170,8 +170,14 @@ function renderForm() {
 
 <div class="card">
   <h2><span class="step">2</span>Who is signing up?</h2>
-  <label class="check"><input type="checkbox" id="adult"><span>This participant is an <b>adult</b> (18 or older) signing up for themselves</span></label>
-  <label class="check"><input type="checkbox" id="notInStake"><span>This participant is <b>not in the Enterprise Utah Stake</b> (new move-in, friend, nonmember, or from another stake)</span></label>
+  <p class="note" style="margin-top:0">Choose one:</p>
+  <div class="yn stack" id="kind">
+    <label><input type="radio" name="kind" value="youth"><span>My <b>youth</b> (17 or younger) <b>in the Enterprise Utah Stake</b></span></label>
+    <label><input type="radio" name="kind" value="youthOut"><span>A <b>youth</b> (17 or younger) <b>not in the stake</b> (new move-in, friend, nonmember, or from another stake)</span></label>
+    <label><input type="radio" name="kind" value="adult"><span>An <b>adult</b> (18 or older) in the stake, signing up for themselves</span></label>
+    <label><input type="radio" name="kind" value="adultOut"><span>An <b>adult</b> (18 or older) <b>not in the stake</b>, signing up for themselves</span></label>
+  </div>
+  <div id="fields" class="hidden">
   <div class="grid">
     <div class="full field"><label class="f">Participant's name</label>
       <input type="text" name="youth" autocomplete="off" placeholder="First and last name (the name they go by is fine)"></div>
@@ -188,6 +194,7 @@ function renderForm() {
   </div>
   <div class="hp" aria-hidden="true"><label>Website <input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>
   <p class="note" id="privacyNote">We'll email you a secure review-and-sign link. If your email matches the one <b>in the Church directory on Tools</b>, the form comes filled in with the information we have on file. Otherwise you'll get a blank form to fill in, and we'll keep it for next time.</p>
+  </div>
   <div class="err" id="err"></div>
   <button id="go">Send me the secure link</button>
 </div>
@@ -195,13 +202,15 @@ function renderForm() {
 
   $('[name=dob]').max = new Date().toISOString().slice(0, 10);
   $('[name=dob]').addEventListener('input', checkDob);
-  ['adult', 'notInStake'].forEach(id => $('#' + id).addEventListener('change', sync));
+  document.querySelectorAll('[name=kind]').forEach(r => r.addEventListener('change', sync));
   sync();
   $('#go').addEventListener('click', submit);
 }
 
+function kind() { const r = $('[name=kind]:checked'); return r ? r.value : ''; }
 function sync() {
-  const adult = $('#adult').checked, out = $('#notInStake').checked;
+  const k = kind(), adult = k.startsWith('adult'), out = k.endsWith('Out');
+  $('#fields').classList.toggle('hidden', !k);
   $('#dobWrap').classList.toggle('hidden', adult);          // adults: birth date is asked when they sign
   $('#parentWrap').classList.toggle('hidden', adult);
   $('#wardWrap').classList.toggle('hidden', out);
@@ -222,10 +231,12 @@ function checkDob() {
 function submit() {
   const f = {};
   ['youth', 'dob', 'ward', 'homeUnit', 'parent', 'email', 'website'].forEach(k => f[k] = ($(`[name=${k}]`).value || '').trim());
-  f.adult = $('#adult').checked; f.notInStake = $('#notInStake').checked;
+  const k = kind();
+  f.adult = k.startsWith('adult'); f.notInStake = k.endsWith('Out');
   if (f.adult) { f.dob = ''; f.parent = f.youth; }
   const err = $('#err'); err.textContent = '';
-  const miss = !f.youth.includes(' ') ? "Please enter the participant's first and last name."
+  const miss = !k ? 'Please choose who is signing up.'
+    : !f.youth.includes(' ') ? "Please enter the participant's first and last name."
     : !f.adult && !f.dob ? "Please enter the participant's date of birth."
     : !f.adult && !checkDob() ? 'Please check the date of birth.'
     : f.notInStake && !f.homeUnit ? 'Please enter the home ward and stake (or "none").'
