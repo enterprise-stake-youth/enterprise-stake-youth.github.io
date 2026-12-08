@@ -510,7 +510,7 @@ function render() {
     <div class="full field"><label class="f">Event name</label><input type="text" name="eventName" placeholder="e.g. Kolob Arch Backpacking Campout"></div>
     <div class="full field"><label class="f">Leaders' Google account emails (comma-separated)</label>
       <input type="text" name="leaderAccounts" placeholder="you@gmail.com, other.leader@gmail.com">
-      <div class="hint">These accounts get access to this event's Google Drive folder (plan, roster, signed forms) — and only this event's folder.</div></div>
+      <div class="hint">Google accounts are added by name to this event's Drive folder (plan, roster, signed forms). Not a Google account? That's fine: the folder link in your email opens without one.</div></div>
     <div class="field"><label class="f" id="approverNameLabel">Bishop's name</label><input type="text" name="approverName"></div>
     <div class="field" id="approverEmailWrap"><label class="f" id="approverEmailLabel">Bishop's email</label><input type="email" name="approverEmail"></div>
   </div>
@@ -664,7 +664,7 @@ ${banner}
       Everyone also gets a final email 2 days before the event with the list of who's coming.</div></div></div>
     <div class="full field"><label class="f">Leaders' Google account emails (comma-separated)</label>
       <input type="text" name="leaderAccounts" value="${esc([].concat(P.leaderAccounts || []).join(', '))}" placeholder="you@gmail.com, other.leader@gmail.com">
-      <div class="hint">These accounts get access to this event's Google Drive folder only. To add someone later, update this and resubmit (or ask the stake to add them).</div></div>
+      <div class="hint">Google accounts are added to this event's Drive folder by name. Any other leader can open it with the folder link in your email, so just forward it to them.</div></div>
   </div>
 </div>
 
@@ -770,13 +770,13 @@ $('#go').addEventListener('click', () => {
       const who = r => r.approverWho || (/^(bishop|president|pres\.?|stake president)\b/i.test(r.approverName || '') ? r.approverName : r.approverTitle + ' ' + r.approverName);
       $('#app').innerHTML = `<header><h1>Submitted — sign-ups are open</h1></header>
         <div class="card"><div class="sent">
-          <div>✅ <b>${esc(f.eventName)}</b> is set up. Watch for <b>two emails</b> in the next few minutes:</div>
-          <ol style="margin:10px 0 0;padding-left:20px;line-height:1.5">
-            <li><b>From Google Drive</b>: "shared a folder with you". This is your event folder. It starts out <b>empty</b>; the event plan and
-              event roster show up there in a few minutes, and each signed permission form is added as parents sign.</li>
-            <li><b>From us</b>: "Sign-ups are open". It has the <b>parent sign-up link</b> to send to families, the filled-in event plan,
-              and links to your folder, event roster, and dashboard.</li>
-          </ol>
+          <div>✅ <b>${esc(f.eventName)}</b> is set up. Watch for an email from us in the next few minutes:</div>
+          <ul style="margin:10px 0 0;padding-left:20px;line-height:1.5">
+            <li><b>"Sign-ups are open"</b>: it has the <b>parent sign-up link</b> to send to families, the filled-in event plan,
+              and links to your event folder, event roster, and dashboard. The folder link works without a Google account.</li>
+            <li><b>Using a Gmail or other Google account?</b> You'll also get a second email from Google Drive, "shared a folder with you".
+              That's the same event folder. It starts out <b>empty</b>; the plan and roster show up in a few minutes, and each signed form is added as parents sign.</li>
+          </ul>
           <p class="note">${r.approvalMethod === 'person'
             ? `Print the plan from that email (or show it on your phone) to ${esc(who(r))} for approval and signature in person.`
             : `The plan also went to ${esc(who(r))} for approval${r.testMode ? ' (test mode: that email is coming to you)' : ''}. You don't need to wait for it.`}</p></div>
