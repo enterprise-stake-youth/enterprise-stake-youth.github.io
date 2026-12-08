@@ -172,11 +172,10 @@ function renderForm() {
   <h2><span class="step">2</span>Who is signing up?</h2>
   <p class="note" style="margin-top:0">Choose one:</p>
   <div class="yn stack" id="kind">
-    <label><input type="radio" name="kind" value="youth"><span>My <b>youth</b> (17 or younger) <b>in the Enterprise Utah Stake</b></span></label>
-    <label><input type="radio" name="kind" value="youthOut"><span>A <b>youth</b> (17 or younger) <b>not in the stake</b> (new move-in, friend, nonmember, or from another stake)</span></label>
-    <label><input type="radio" name="kind" value="adult"><span>An <b>adult</b> (18 or older) in the stake, signing up for themselves</span></label>
-    <label><input type="radio" name="kind" value="adultOut"><span>An <b>adult</b> (18 or older) <b>not in the stake</b>, signing up for themselves</span></label>
+    <label><input type="radio" name="kind" value="youth"><span>A <b>youth</b> (17 or younger)</span></label>
+    <label><input type="radio" name="kind" value="adult"><span>An <b>adult</b> (18 or older) signing up for themselves</span></label>
   </div>
+  <label class="check"><input type="checkbox" id="notInStake"><span>Check here if the participant is <b>not in the Enterprise Utah Stake</b> (friend, new move-in, or from another stake)</span></label>
   <div id="fields" class="hidden">
   <div class="grid">
     <div class="full field"><label class="f">Participant's name</label>
@@ -201,13 +200,14 @@ function renderForm() {
   $('[name=dob]').max = new Date().toISOString().slice(0, 10);
   $('[name=dob]').addEventListener('input', checkDob);
   document.querySelectorAll('[name=kind]').forEach(r => r.addEventListener('change', sync));
+  $('#notInStake').addEventListener('change', sync);
   sync();
   $('#go').addEventListener('click', submit);
 }
 
 function kind() { const r = $('[name=kind]:checked'); return r ? r.value : ''; }
 function sync() {
-  const k = kind(), adult = k.startsWith('adult'), out = k.endsWith('Out');
+  const k = kind(), adult = k === 'adult', out = $('#notInStake').checked;
   $('#fields').classList.toggle('hidden', !k);
   $('#dobWrap').classList.toggle('hidden', adult);          // adults: birth date is asked when they sign
   $('#parentWrap').classList.toggle('hidden', adult);
@@ -229,7 +229,7 @@ function submit() {
   const f = {};
   ['youth', 'dob', 'ward', 'parent', 'email', 'website'].forEach(k => f[k] = ($(`[name=${k}]`).value || '').trim());
   const k = kind();
-  f.adult = k.startsWith('adult'); f.notInStake = k.endsWith('Out');
+  f.adult = k === 'adult'; f.notInStake = $('#notInStake').checked;
   if (f.adult) { f.dob = ''; f.parent = f.youth; }
   const err = $('#err'); err.textContent = '';
   const miss = !k ? 'Please choose who is signing up.'
